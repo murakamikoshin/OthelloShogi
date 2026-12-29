@@ -71,7 +71,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
 }
 
 .topbar__buttons {
@@ -83,9 +83,36 @@ body {
 
 button.ghost.icon {
   min-width: 30px;
-  padding: 6px 4px;
+  padding: 6px 2px;
   font-size: 13px;
-  text-align: center;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+button.ghost.icon svg {
+  display: block;
+}
+
+/* 切っている設定は、色を落として「いまは切」と分かるようにする */
+button.ghost.icon[aria-pressed='false'] {
+  color: color-mix(in srgb, var(--ink-soft) 62%, transparent);
+}
+
+/* 見た目は小さいまま、押せる範囲だけ上下に広げる（44px 相当） */
+.topbar__buttons button.ghost {
+  position: relative;
+  padding-inline: 6px;
+}
+
+.topbar__buttons button.ghost.icon {
+  padding-inline: 2px;
+}
+
+.topbar__buttons button.ghost::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 .topbar h1 {
@@ -132,7 +159,7 @@ button.ghost {
   border-color: transparent;
   box-shadow: none;
   padding: 6px 8px;
-  min-height: 32px;
+  min-height: 36px;
   font-size: 12px;
   color: var(--ink-soft);
 }
@@ -145,8 +172,8 @@ button.ghost {
 
 .modes button {
   padding: 6px 2px;
-  min-height: 34px;
-  font-size: clamp(10px, 3.1vw, 13px);
+  min-height: 40px;
+  font-size: clamp(11px, 3.1vw, 13px);
   line-height: 1.2;
   overflow-wrap: anywhere;
   hyphens: auto;
