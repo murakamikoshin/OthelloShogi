@@ -4,6 +4,7 @@
  */
 import { BOARD_SIZE, type Square } from '../core/index.ts';
 import { applyTranslations, t } from '../i18n/index.ts';
+import { ICON } from './icons.ts';
 import { pieceKanji, pieceRoman } from './labels.ts';
 
 /** 1マスの表示内容。 */
@@ -47,8 +48,8 @@ export interface ViewModel {
   readonly canUndo: boolean;
   readonly canPass: boolean;
   readonly canResign: boolean;
-  readonly animateLabel: string;
-  readonly muteLabel: string;
+  readonly animateOn: boolean;
+  readonly muted: boolean;
   readonly langLabel: string;
   /** オンライン対戦の持ち時間表示（していないときは null） */
   readonly clock: Readonly<Record<'sente' | 'gote', string>> | null;
@@ -118,9 +119,9 @@ export class View {
         <span class="topbar__buttons">
           <button class="ghost" data-role="help" data-i18n="action.help"></button>
           <button class="ghost" data-role="ranking" data-i18n="action.ranking"></button>
-          <button class="ghost icon" data-role="share" title="棋譜をコピー">⧉</button>
+          <button class="ghost icon" data-role="share" data-i18n-label="action.copyKifu">${ICON.copy}</button>
           <button class="ghost icon" data-role="lang"></button>
-          <button class="ghost icon" data-role="mute" data-i18n-label="action.help"></button>
+          <button class="ghost icon" data-role="mute"></button>
           <button class="ghost icon" data-role="animate"></button>
         </span>
       </header>
@@ -288,8 +289,10 @@ export class View {
     this.undoButton.disabled = !model.canUndo;
     this.passButton.disabled = !model.canPass;
     this.resignButton.disabled = !model.canResign;
-    this.animateButton.textContent = model.animateLabel;
-    this.muteButton.textContent = model.muteLabel;
+    this.setToggle(this.animateButton, model.animateOn, ICON.effectsOn, ICON.effectsOff,
+      t(model.animateOn ? 'toggle.animateOn' : 'toggle.animateOff'));
+    this.setToggle(this.muteButton, !model.muted, ICON.soundOn, ICON.soundOff,
+      t(model.muted ? 'toggle.soundOff' : 'toggle.soundOn'));
     this.query<HTMLButtonElement>(this.root, 'lang').textContent = model.langLabel;
 
     for (const button of this.modeBar.querySelectorAll<HTMLButtonElement>('button')) {
@@ -377,6 +380,18 @@ export class View {
     window.setTimeout(() => {
       this.chainBanner.hidden = true;
     }, 700);
+  }
+
+  /** 入・切を切り替えるアイコンのボタン。絵が変わるときだけ中身を差し替える */
+  private setToggle(button: HTMLButtonElement, on: boolean, iconOn: string, iconOff: string, label: string): void {
+    const state = on ? 'on' : 'off';
+    if (button.dataset.state !== state) {
+      button.dataset.state = state;
+      button.innerHTML = on ? iconOn : iconOff;
+    }
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', label);
+    button.title = label;
   }
 
   showResult(title: string, reason: string, stats: string): void {
